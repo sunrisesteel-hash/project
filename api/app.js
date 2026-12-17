@@ -38,7 +38,10 @@ async function saveImage(dataUrl, name, refTable, refId) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || '');
   if (!m) throw err(400, 'Format gambar tidak valid.');
   if (m[2].length > 1_200_000) throw err(400, 'Ukuran gambar terlalu besar.');
-  const { fileId, size } = await uploadToDrive({ fileName: name, mimeType: m[1], data: m[2] });
+  let up;
+  try { up = await uploadToDrive({ fileName: name, mimeType: m[1], data: m[2] }); }
+  catch (e) { console.error(e); throw err(502, 'Upload ke Drive gagal: ' + e.message); }
+  const { fileId, size } = up;
   const fileUrl = `https://drive.google.com/file/d/${fileId}/view`;
   const thumbUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
   await getPool().execute(
