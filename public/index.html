@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HSE Project & Development — Sunrise Steel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+<style>
+  body{background:#F6F8FE;color:#0F172A;font-family:'Inter',sans-serif}
+  .card{background:#fff;border:1px solid #E8ECF4;border-radius:1rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .inp{width:100%;padding:.6rem .85rem;border-radius:.75rem;border:1px solid #E2E8F0;background:#F8FAFC;font-size:.8rem}
+  .inp:focus{outline:none;border-color:#2563EB;background:#fff;box-shadow:0 0 0 3px #DBEAFE}
+  .btn{padding:.55rem 1.1rem;border-radius:.75rem;background:#2563EB;color:#fff;font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s}
+  .btn:hover{background:#1D4ED8}.btn:disabled{opacity:.6}
+  .lbl{display:block;font-size:.75rem;font-weight:600;margin-bottom:.3rem;color:#334155}
+  ::-webkit-scrollbar{height:6px;width:6px}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9px}
+</style>
+</head>
+<body>
+<div id="toasts" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 w-80 max-w-[90vw]"></div>
+
+<!-- LOGIN -->
+<div id="login" class="min-h-screen flex items-center justify-center p-4 bg-cover bg-center">
+  <div class="w-full max-w-4xl card overflow-hidden grid lg:grid-cols-12 !rounded-3xl">
+    <div class="lg:col-span-5 p-8 text-white flex flex-col justify-between" style="background:linear-gradient(135deg,#1D4ED8,#6366F1)">
+      <div>
+        <div class="flex items-center gap-3 mb-8">
+          <div id="login-logo" class="w-11 h-11 rounded-2xl bg-white text-blue-600 flex items-center justify-center overflow-hidden shrink-0"><i data-lucide="shield-check" class="w-6 h-6"></i></div>
+          <div><div class="font-extrabold tracking-tight">SUNRISE STEEL</div><div class="text-xs text-blue-100">HSE Project & Development</div></div>
+        </div>
+        <h1 class="text-2xl font-bold leading-snug mb-3">Plan. Track. Collaborate.<br/>Selesaikan project HSE.</h1>
+        <p class="text-xs text-blue-100 leading-relaxed">Pengajuan project, penerimaan operator, persetujuan, progres, hingga kalender reminder terpadu dalam satu dashboard.</p>
+      </div>
+      <div class="text-[11px] text-blue-100 mt-8">Open → Receive → Approve → Proses → Revisi / Finish</div>
+    </div>
+    <div class="lg:col-span-7 p-8 sm:p-10 bg-white">
+      <h2 class="text-xl font-bold">Masuk ke Workspace</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-6">Gunakan akun sesuai peran Anda.</p>
+      <form onsubmit="doLogin(event)" class="space-y-4">
+        <div><label class="lbl">Username</label><input id="l-user" class="inp" required autocomplete="username" placeholder="Username" /></div>
+        <div><label class="lbl">Password</label><input id="l-pass" type="password" class="inp" required autocomplete="current-password" placeholder="Password" /></div>
+        <button id="l-btn" class="btn w-full !py-3">Masuk</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div id="shell" class="hidden min-h-screen lg:flex gap-4 p-3 max-w-[1600px] mx-auto">
+  <div id="backdrop" onclick="side(false)" class="fixed inset-0 bg-black/30 z-40 hidden"></div>
+  <aside id="side" class="fixed lg:sticky top-3 left-3 lg:left-0 z-50 w-64 h-[calc(100vh-1.5rem)] card p-4 flex flex-col justify-between -translate-x-[115%] lg:translate-x-0 transition-transform shrink-0">
+    <div class="min-h-0 flex flex-col">
+      <div class="flex items-center gap-2.5 px-1 mb-5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+        <div class="font-extrabold text-lg tracking-tight">HSE<span class="text-blue-600">Hub</span></div>
+      </div>
+      <nav id="nav" class="space-y-1 overflow-y-auto"></nav>
+    </div>
+    <div class="space-y-3 pt-3">
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="av" class="w-9 h-9 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">AD</div>
+          <div class="min-w-0"><div id="u-name" class="text-xs font-semibold truncate"></div><div id="u-role" class="text-[11px] text-slate-500 truncate capitalize"></div></div>
+        </div>
+        <button onclick="logout()" title="Keluar" class="p-2 rounded-lg hover:bg-white text-slate-500 hover:text-red-600"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col gap-4">
+    <header class="card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="side(true)" class="lg:hidden p-2 rounded-xl border border-slate-200"><i data-lucide="menu" class="w-4 h-4"></i></button>
+        <div><h1 id="greet" class="text-lg font-bold"></h1><p id="sub" class="text-xs text-slate-500"></p></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative"><i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input oninput="S.q=this.value;soft()" placeholder="Cari ID / nama project..." class="inp !pl-8 !w-52 !rounded-full" /></div>
+        <select onchange="S.filter=this.value;soft()" class="inp !w-auto !rounded-full">
+          <option value="ALL">Semua Status</option><option>Open</option><option>Receive</option><option>Approve</option><option>Proses</option><option>Revisi</option><option>Finish</option>
+        </select>
+        <button onclick="openDay(today())" class="relative p-2.5 rounded-full border border-slate-200 hover:bg-blue-50" title="Reminder hari ini">
+          <i data-lucide="bell" class="w-4 h-4"></i><span id="bell" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center"></span></button>
+        <button id="btn-req" onclick="nav('menu-user')" class="btn flex items-center gap-1.5 !rounded-full"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Request Project</button>
+      </div>
+    </header>
+    <div id="view" class="space-y-4"></div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-[2px] hidden items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
+  <div id="modal-body" class="card max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto !rounded-3xl shadow-xl"></div>
+</div>
+
+<script>
+const API='/api/app';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const fmt=d=>d?new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const ic=(n,c='w-4 h-4')=>`<i data-lucide="${n}" class="${c}"></i>`;
+const S={user:null,view:'dashboard',users:[],projects:[],reminders:[],settings:{},q:'',filter:'ALL',cal:new Date(),photos:[],editing:null,branding:{}};
+
+const ST={
+  Open:{c:'#D97706',b:'#FEF3C7',t:'#FFFBEB'},Receive:{c:'#0284C7',b:'#E0F2FE',t:'#F0F9FF'},
+  Approve:{c:'#7C3AED',b:'#EDE9FE',t:'#F5F3FF'},Proses:{c:'#2563EB',b:'#DBEAFE',t:'#EFF6FF'},
+  Revisi:{c:'#DC2626',b:'#FEE2E2',t:'#FEF2F2'},Finish:{c:'#16A34A',b:'#DCFCE7',t:'#F0FDF4'}};
+// status -> [[statusBaru, role, label]]
+const FLOW={Open:[['Receive','operator','Terima (Receive)']],Receive:[['Approve','approval','Setujui (Approve)']],
+  Approve:[['Proses','operator','Mulai Proses']],Proses:[['Revisi','operator','Minta Revisi'],['Finish','operator','Selesai (Finish)']],
+  Revisi:[['Proses','operator','Proses Ulang']]};
+// [id,label,icon,roles,statusFilter]
+const MENUS=[['dashboard','Dashboard','layout-dashboard',0],['kalender','Kalender Reminder','calendar',0],
+  ['menu-user','Request Project','file-plus-2',['admin','pengguna']],
+  ['menu-operator','Receive (Operator)','inbox',['admin','operator'],['Open']],
+  ['menu-approval','Approval','check-circle-2',['admin','approval'],['Receive']],
+  ['menu-proses','Proses','loader',['admin','operator'],['Approve','Proses']],
+  ['menu-revisi','Revisi','alert-triangle',['admin','operator'],['Revisi']],
+  ['menu-finish','Finish','award',['admin','operator'],['Finish']],
+  ['users','Manajemen User','users',['admin']],['branding','Tampilan Login','palette',['admin']]];
+const myMenus=()=>MENUS.filter(m=>!m[3]||m[3].includes(S.user.type||S.user.Type));
+
+// ---------- util ----------
+async function api(action,p={}){
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({action,...p})});
+    const j=await r.json();
+    if(r.status===401&&S.user&&action!=='login'){toast(j.error,'error');showLogin();}
+    return j;
+  }catch(e){return{ok:false,error:'Gagal terhubung ke server.'}}
+}
+function toast(m,t='info'){
+  const d=document.createElement('div');
+  d.className=`px-4 py-3 rounded-xl shadow-lg text-xs font-medium ${t==='error'?'bg-red-600 text-white':t==='success'?'bg-slate-900 text-white':'bg-white border border-slate-200'}`;
+  d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3400);
+}
+const icons=()=>lucide.createIcons();
+const badge=s=>{const t=ST[s]||ST.Open;return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${t.b};color:${t.c}">${esc(s)}</span>`};
+const over=p=>p.Estimasi_Dibutuhkan&&p.Estimasi_Dibutuhkan<today()&&p.Status!=='Finish';
+const list=sts=>S.projects.filter(p=>(!sts||sts.includes(p.Status))&&(S.filter==='ALL'||p.Status===S.filter)&&(!S.q||(p.id_project+' '+p.Nama_Project).toLowerCase().includes(S.q.toLowerCase())));
+const can=p=>(FLOW[p.Status]||[]).filter(a=>S.user.Type==='admin'||S.user.Type===a[1]);
+const acts=p=>can(p).map(a=>`<button onclick="event.stopPropagation();changeStatus('${p.id_project}','${a[0]}')" class="btn !py-1.5 !text-xs">${a[2]}</button>`).join('');
+const photoImg=u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" onerror="this.style.opacity=.2" class="w-full h-28 object-cover rounded-xl border border-slate-200"/></a>`;
+function compress(file,max=1280,q=.8,type='image/jpeg'){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL(type,q))};img.onerror=no;img.src=u})}
+
+// ---------- auth ----------
+async function init(){
+  icons();
+  const s=await api('getSettings');if(s.ok){S.settings=s.data;applyBranding()}
+  const m=await api('me');if(m.ok){S.user=m.data.user;enter()}
+}
+function applyBranding(){
+  $('login').style.backgroundImage=S.settings.login_bg?`url('${S.settings.login_bg}')`:'';
+  $('login-logo').innerHTML=S.settings.login_logo?`<img src="${esc(S.settings.login_logo)}" class="w-full h-full object-cover"/>`:ic('shield-check','w-6 h-6');icons();
+}
+async function doLogin(e){
+  e.preventDefault();const b=$('l-btn');b.disabled=true;b.textContent='Memverifikasi...';
+  const r=await api('login',{username:$('l-user').value,password:$('l-pass').value});
+  b.disabled=false;b.textContent='Masuk';
+  if(!r.ok)return toast(r.error,'error');
+  S.user=r.data.user;enter();
+}
+async function enter(){
+  await loadAll();
+  $('login').classList.add('hidden');$('shell').classList.remove('hidden');$('shell').classList.add('flex');
+  const u=S.user;$('u-name').textContent=u.Nama;$('u-role').textContent=`${u.Type} • ${u.Jabatan||''}`;
+  $('av').textContent=u.Nama.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  $('greet').textContent=`Halo, ${u.Nama.split(' ')[0]}! 👋`;
+  $('btn-req').classList.toggle('hidden',!['admin','pengguna'].includes(u.Type));
+  nav('dashboard');
+  if(S.reminders.some(r=>r.Tanggal===today()))setTimeout(()=>openDay(today()),400);
+}
+async function logout(){await api('logout');showLogin();}
+function showLogin(){S.user=null;$('shell').classList.add('hidden');$('shell').classList.remove('flex');$('login').classList.remove('hidden');$('l-pass').value='';}
+async function loadAll(){
+  const r=await api('getAllData');if(!r.ok)return toast(r.error,'error');
+  Object.assign(S,{users:r.data.users,projects:r.data.projects,reminders:r.data.reminders,settings:r.data.settings});applyBranding();
+}
+
+// ---------- navigasi ----------
+function side(o){$('side').classList.toggle('-translate-x-[115%]',!o);$('backdrop').classList.toggle('hidden',!o)}
+function nav(v){S.view=v;side(false);render()}
+function render(){
+  const cnt=m=>m[4]?S.projects.filter(p=>m[4].includes(p.Status)).length:m[0]==='dashboard'?S.projects.length:m[0]==='kalender'?S.reminders.length:m[0]==='users'?S.users.length:'';
+  $('nav').innerHTML=myMenus().map(m=>`<button onclick="nav('${m[0]}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition ${S.view===m[0]?'bg-blue-50 text-blue-600':'text-slate-600 hover:bg-slate-50'}">
+    <span class="flex items-center gap-2.5">${ic(m[2])}${m[1]}</span><span class="text-[10px] font-semibold tabular-nums ${S.view===m[0]?'text-blue-600':'text-slate-400'}">${cnt(m)}</span></button>`).join('');
+  const n=S.reminders.filter(r=>r.Tanggal===today()).length;$('bell').textContent=n;$('bell').classList.toggle('hidden',!n);
+  const stage=MENUS.find(m=>m[0]===S.view&&m[4]);
+  const V={dashboard:vDash,kalender:vCal,'menu-user':vReq,users:vUsers,branding:vBrand};
+  $('sub').textContent=({dashboard:'Ringkasan project HSE hari ini.',kalender:'Jadwal & reminder project.','menu-user':'Ajukan request project baru.',users:'Kelola akun pengguna.',branding:'Kustomisasi halaman login.'})[S.view]||'Daftar project pada tahap ini.';
+  $('view').innerHTML=stage?vStage(stage):(V[S.view]||vDash)();
+  icons();
+}
+
+// ---------- komponen ----------
+const card=(p,extra='')=>`<div onclick="openDetail('${p.id_project}')" class="bg-white rounded-xl border border-slate-200 p-3 cursor-pointer hover:shadow-md transition">
+  <div class="text-sm font-semibold leading-snug">${esc(p.Nama_Project)}</div>
+  <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500"><span class="font-semibold tabular-nums">${p.id_project}</span>
+    <span class="flex items-center gap-1 ${over(p)?'text-red-600 font-semibold':''}">${ic('calendar','w-3 h-3')}${fmt(p.Estimasi_Dibutuhkan)}</span></div>
+  ${p.Fotos.length?`<div class="mt-1.5 text-[11px] text-slate-400 flex items-center gap-1">${ic('image','w-3 h-3')}${p.Fotos.length} foto</div>`:''}
+  ${extra?`<div class="mt-2.5 flex flex-wrap gap-1.5">${extra}</div>`:''}</div>`;
+
+function vDash(){
+  const P=S.projects,n=s=>P.filter(p=>p.Status===s).length,tot=P.length||1;
+  const kpi=[['Total Project',P.length,'folder-open','#2563EB','#DBEAFE'],['Finish',n('Finish'),'check-circle-2','#16A34A','#DCFCE7'],
+    ['Sedang Berjalan',n('Receive')+n('Approve')+n('Proses'),'clock','#EA580C','#FFEDD5'],['Revisi',n('Revisi'),'alert-triangle','#7C3AED','#EDE9FE']];
+  const upcoming=S.reminders.filter(r=>r.Tanggal>=today()).sort((a,b)=>a.Tanggal.localeCompare(b.Tanggal)).slice(0,6);
+  const od=P.filter(over);
+  return `
+  <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">${kpi.map(k=>`<div class="card p-4 flex items-center gap-3">
+    <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style="background:${k[4]};color:${k[3]}">${ic(k[2],'w-5 h-5')}</div>
+    <div><div class="text-[11px] text-slate-500">${k[0]}</div><div class="text-2xl font-bold tabular-nums">${k[1]}</div></div></div>`).join('')}</div>
+  <div class="grid lg:grid-cols-12 gap-4">
+    <div class="card p-5 lg:col-span-7"><h3 class="font-bold mb-4">Pipeline Project</h3><div class="space-y-3.5">
+      ${Object.keys(ST).map(s=>`<div><div class="flex justify-between text-xs mb-1"><span class="font-medium">${s}</span><span class="font-semibold tabular-nums">${n(s)}</span></div>
+      <div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full" style="width:${n(s)/tot*100}%;background:${ST[s].c}"></div></div></div>`).join('')}</div></div>
+    <div class="card p-5 lg:col-span-5"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">Reminder Terdekat</h3>
+      <button onclick="nav('kalender')" class="text-xs font-semibold text-blue-600">Kalender →</button></div>
+      <div class="space-y-2">${upcoming.map(r=>`<div onclick="openDetail('${r.id_project}')" class="cursor-pointer flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50">
+        <div class="min-w-0"><div class="text-xs font-semibold truncate">${esc(r.Nama_Project)}</div><div class="text-[11px] text-slate-500">${fmt(r.Tanggal)} • ${r.id_project}</div></div>${badge(r.Status_Project)}</div>`).join('')||'<p class="text-xs text-slate-400">Tidak ada reminder mendatang.</p>'}</div>
+      ${od.length?`<div class="mt-3 pt-3 border-t border-slate-100 text-xs text-red-600 font-semibold flex items-center gap-1.5">${ic('alert-circle','w-3.5 h-3.5')}${od.length} project melewati estimasi</div>`:''}</div>
+  </div>
+  <div class="card p-5"><div class="flex items-center gap-2 mb-4">${ic('columns-3','w-5 h-5 text-blue-600')}<h3 class="font-bold">Kanban Board</h3></div>
+    <div class="flex gap-3 overflow-x-auto pb-2">${Object.keys(ST).map(s=>{const L=list([s]);return `<div class="min-w-[230px] flex-1 rounded-2xl p-3" style="background:${ST[s].t}">
+      <div class="flex items-center gap-2 mb-3 text-sm font-semibold" style="color:${ST[s].c}">${s}<span class="px-1.5 rounded-md bg-white text-xs">${L.length}</span></div>
+      <div class="space-y-2.5">${L.map(p=>card(p)).join('')||'<p class="text-[11px] text-slate-400 text-center py-4">Kosong</p>'}</div></div>`}).join('')}</div></div>
+  <div class="card p-5"><div class="flex flex-wrap justify-between items-center gap-2 mb-3"><h3 class="font-bold">Laporan & Rekapitulasi</h3>
+    <button onclick="exportCSV()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center gap-1.5">${ic('download','w-3.5 h-3.5')}Export CSV</button></div>
+    <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+      <th class="py-2.5 px-2">ID</th><th class="px-2">Tanggal</th><th class="px-2">Nama Project</th><th class="px-2">Estimasi</th><th class="px-2">Drive</th><th class="px-2">Foto</th><th class="px-2">Status</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">${list().map(p=>`<tr onclick="openDetail('${p.id_project}')" class="cursor-pointer hover:bg-slate-50">
+        <td class="py-2.5 px-2 font-bold tabular-nums">${p.id_project}</td><td class="px-2">${fmt(p.Tanggal)}</td><td class="px-2 font-medium">${esc(p.Nama_Project)}</td>
+        <td class="px-2 ${over(p)?'text-red-600 font-semibold':''}">${fmt(p.Estimasi_Dibutuhkan)}</td>
+        <td class="px-2"><a href="${esc(p.Link_Drive)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-blue-600 font-semibold">Buka</a></td>
+        <td class="px-2">${p.Fotos.length}</td><td class="px-2">${badge(p.Status)}</td></tr>`).join('')||'<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data.</td></tr>'}</tbody></table></div></div>`;
+}
+
+function vStage(m){
+  const L=list(m[4]);
+  return `<div class="card p-5"><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3">
+    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">${ic(m[2],'w-5 h-5')}</div>
+    <div><h2 class="font-bold">${m[1]}</h2><p class="text-xs text-slate-500">Status: ${m[4].join(' / ')}</p></div></div>
+    <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold">${L.length} project</span></div>
+    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-3">${L.map(p=>`<div>${card(p,acts(p))}<div class="mt-1.5 ml-1">${badge(p.Status)}</div></div>`).join('')||'<p class="text-xs text-slate-400 col-span-full py-8 text-center">Tidak ada project pada tahap ini.</p>'}</div></div>`;
+}
+
+function vCal(){
+  const y=S.cal.getFullYear(),m=S.cal.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  const key=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  let cells='';for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=days;d++){const R=S.reminders.filter(r=>r.Tanggal===key(d));
+    cells+=`<button onclick="openDay('${key(d)}')" class="min-h-[64px] p-1.5 rounded-xl border text-left ${key(d)===today()?'border-blue-500 bg-blue-50':'border-slate-100 hover:bg-slate-50'}">
+      <div class="text-xs font-semibold ${key(d)===today()?'text-blue-600':''}">${d}</div><div class="flex flex-wrap gap-0.5 mt-1">${R.slice(0,6).map(r=>`<span class="w-2 h-2 rounded-full" style="background:${ST[r.Status_Project]?.c}"></span>`).join('')}</div></button>`}
+  const month=S.reminders.filter(r=>r.Tanggal.startsWith(key(1).slice(0,7)));
+  return `<div class="grid lg:grid-cols-12 gap-4"><div class="card p-5 lg:col-span-8">
+    <div class="flex items-center justify-between mb-4"><h2 class="font-bold">${S.cal.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h2>
+      <div class="flex gap-1"><button onclick="calNav(-1)" class="p-2 rounded-lg hover:bg-slate-100">${ic('chevron-left')}</button><button onclick="calNav(1)" class="p-2 rounded-lg hover:bg-slate-100">${ic('chevron-right')}</button></div></div>
+    <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-500 mb-2">${['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d=>`<div>${d}</div>`).join('')}</div>
+    <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+    <div class="flex flex-wrap gap-3 mt-4 pt-3 border-t border-slate-100 text-[11px]">${Object.keys(ST).map(s=>`<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${ST[s].c}"></span>${s}</span>`).join('')}</div></div>
+    <div class="card p-5 lg:col-span-4"><h3 class="font-bold mb-3">Reminder Bulan Ini <span class="text-slate-400 font-normal">(${month.length})</span></h3>
+    <div class="space-y-2 max-h-[520px] overflow-y-auto">${month.map(r=>`<div onclick="openDetail('${r.id_project}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 flex justify-between gap-2">
+      <div class="min-w-0"><div class="text-xs font-semibold truncate">${esc(r.Nama_Project)}</div><div class="text-[11px] text-slate-500">${fmt(r.Tanggal)} • ${r.id_project}</div></div>${badge(r.Status_Project)}</div>`).join('')||'<p class="text-xs text-slate-400">Tidak ada reminder.</p>'}</div></div></div>`;
+}
+const soft=()=>{if(S.view==='dashboard'||MENUS.find(m=>m[0]===S.view&&m[4]))render()};
+function calNav(d){S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth()+d,1);render()}
+
+function openDay(d){
+  const R=S.reminders.filter(r=>r.Tanggal===d);
+  showModal(`<div class="flex justify-between items-center mb-4"><div><h3 class="font-bold">Reminder ${fmt(d)}</h3><p class="text-xs text-slate-500">${R.length} penanda project</p></div>
+    <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-slate-100">${ic('x')}</button></div>
+    <div class="space-y-2">${R.map(r=>`<div onclick="openDetail('${r.id_project}')" class="cursor-pointer p-3 rounded-xl bg-slate-50 hover:bg-blue-50 flex justify-between gap-2 items-center">
+      <div class="min-w-0"><div class="text-sm font-semibold truncate">${esc(r.Nama_Project)}</div><div class="text-[11px] text-slate-500">${r.id_project} • ${r.Id_Reminder}</div></div>${badge(r.Status_Project)}</div>`).join('')||'<p class="text-xs text-slate-400 py-4 text-center">Tidak ada reminder pada tanggal ini.</p>'}</div>`);
+}
+
+function openDetail(id){
+  const p=S.projects.find(x=>x.id_project===id);if(!p)return;
+  showModal(`<div class="flex items-start justify-between gap-3 mb-4"><div><div class="flex items-center gap-2 mb-1"><span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-xs font-bold tabular-nums">${p.id_project}</span>${badge(p.Status)}</div>
+    <h3 class="text-lg font-bold">${esc(p.Nama_Project)}</h3><p class="text-xs text-slate-500">Diajukan oleh ${esc(p.Created_By||'-')}</p></div>
+    <button onclick="closeModal()" class="p-2 rounded-lg hover:bg-slate-100">${ic('x')}</button></div>
+    <div class="grid sm:grid-cols-2 gap-3 mb-4 text-xs"><div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">Tanggal Request</div><div class="font-semibold">${fmt(p.Tanggal)}</div></div>
+      <div class="p-3 rounded-xl bg-slate-50"><div class="text-slate-500">Estimasi Dibutuhkan</div><div class="font-semibold ${over(p)?'text-red-600':''}">${fmt(p.Estimasi_Dibutuhkan)}</div></div></div>
+    <p class="text-xs leading-relaxed bg-slate-50 p-3.5 rounded-xl mb-4 whitespace-pre-wrap">${esc(p.Deskripsi)}</p>
+    <a href="${esc(p.Link_Drive)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-semibold mb-4">${ic('external-link','w-3.5 h-3.5')}Buka Folder Google Drive</a>
+    ${p.Fotos.length?`<div class="grid grid-cols-3 gap-2.5 mb-4">${p.Fotos.map(photoImg).join('')}</div>`:''}
+    <div class="pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">${acts(p)||'<span class="text-xs text-slate-400">Tidak ada aksi untuk role Anda pada status ini.</span>'}</div>`);
+}
+async function changeStatus(id,ns){
+  const r=await api('updateProjectStatus',{id_project:id,newStatus:ns});
+  if(!r.ok)return toast(r.error,'error');
+  await loadAll();closeModal();render();toast(`${id} → ${ns}`,'success');
+}
+const showModal=h=>{$('modal-body').innerHTML=h;$('modal').classList.replace('hidden','flex');icons()};
+const closeModal=()=>$('modal').classList.replace('flex','hidden');
+
+// ---------- request project ----------
+function vReq(){
+  const mine=S.projects.filter(p=>S.user.Type==='admin'||p.Created_By===S.user.Nama);
+  return `<div class="grid lg:grid-cols-12 gap-4"><div class="card p-6 lg:col-span-5"><h2 class="font-bold mb-1">Request Project Baru</h2>
+    <p class="text-xs text-slate-500 mb-4">Status otomatis <b>Open</b> dan reminder dipasang pada tanggal estimasi.</p>
+    <form onsubmit="submitProject(event)" class="space-y-3.5">
+      <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Tanggal Pengajuan</label><input id="f-tgl" type="date" class="inp" required value="${today()}"/></div>
+        <div><label class="lbl">Estimasi Dibutuhkan</label><input id="f-est" type="date" class="inp" required/></div></div>
+      <div><label class="lbl">Nama Project *</label><input id="f-nama" class="inp" required maxlength="200" placeholder="Contoh: Pemasangan Guardrail Area Produksi B"/></div>
+      <div><label class="lbl">Deskripsi & Kebutuhan Teknis *</label><textarea id="f-desk" rows="3" class="inp" required placeholder="Lokasi, spesifikasi K3, tujuan project..."></textarea></div>
+      <div><label class="lbl">Link Google Drive *</label><input id="f-drive" type="url" class="inp" required placeholder="https://drive.google.com/..."/></div>
+      <div><div class="flex justify-between"><label class="lbl">Lampiran Foto (maks 3)</label><span id="pc" class="text-[11px] font-semibold text-blue-600">${S.photos.length} / 3</span></div>
+        <label class="flex flex-col items-center p-4 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 cursor-pointer">${ic('image-plus','w-5 h-5 text-blue-600 mb-1')}
+          <span class="text-xs font-medium">Pilih foto lapangan (otomatis dikompres)</span><input type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(event)"/></label>
+        <div id="pv" class="grid grid-cols-3 gap-2 mt-2">${photoPrev()}</div></div>
+      <button id="btn-sub" class="btn w-full flex items-center justify-center gap-2">${ic('send','w-3.5 h-3.5')}Kirim Request</button></form></div>
+    <div class="card p-6 lg:col-span-7"><h3 class="font-bold mb-3">Riwayat Pengajuan</h3><div class="space-y-2.5">${mine.map(p=>`<div onclick="openDetail('${p.id_project}')" class="cursor-pointer p-3 rounded-xl bg-slate-50 hover:bg-blue-50 flex justify-between gap-2 items-center">
+      <div class="min-w-0"><div class="text-sm font-semibold truncate">${esc(p.Nama_Project)}</div><div class="text-[11px] text-slate-500">${p.id_project} • estimasi ${fmt(p.Estimasi_Dibutuhkan)}</div></div>${badge(p.Status)}</div>`).join('')||'<p class="text-xs text-slate-400">Belum ada pengajuan.</p>'}</div></div></div>`;
+}
+const photoPrev=()=>S.photos.map((u,i)=>`<div class="relative"><img src="${u}" class="w-full h-20 object-cover rounded-lg border border-slate-200"/><button type="button" onclick="S.photos.splice(${i},1);refreshPhotos()" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white text-xs">×</button></div>`).join('');
+function refreshPhotos(){$('pv').innerHTML=photoPrev();$('pc').textContent=`${S.photos.length} / 3`}
+async function addPhotos(e){
+  for(const f of [...e.target.files]){if(S.photos.length>=3){toast('Maksimal 3 foto.','error');break}
+    try{S.photos.push(await compress(f))}catch{toast(`${f.name} bukan gambar valid.`,'error')}}
+  e.target.value='';refreshPhotos();
+}
+async function submitProject(e){
+  e.preventDefault();const b=$('btn-sub');b.disabled=true;b.lastChild.textContent='Mengunggah ke Drive...';
+  const r=await api('createProject',{project:{Tanggal:$('f-tgl').value,Nama_Project:$('f-nama').value.trim(),Deskripsi:$('f-desk').value.trim(),
+    Link_Drive:$('f-drive').value.trim(),Estimasi_Dibutuhkan:$('f-est').value,Fotos:S.photos}});
+  if(!r.ok){b.disabled=false;b.lastChild.textContent='Kirim Request';return toast(r.error,'error')}
+  S.photos=[];await loadAll();toast(`Request ${r.data.id_project} terkirim (Open).`,'success');nav('dashboard');
+}
+
+// ---------- manajemen user ----------
+function vUsers(){
+  const e=S.users.find(u=>u.Id_User===S.editing)||{};
+  const f=(id,l,v='',t='text',ph='')=>`<div><label class="lbl">${l}</label><input id="${id}" type="${t}" class="inp" value="${esc(v)}" placeholder="${ph}" ${id==='u-pw'&&e.Id_User?'':'required'}/></div>`;
+  return `<div class="grid lg:grid-cols-12 gap-4"><div class="card p-6 lg:col-span-4"><div class="flex justify-between mb-1"><h2 class="font-bold">${e.Id_User?'Edit '+e.Id_User:'Tambah User Baru'}</h2>
+    ${e.Id_User?'<button onclick="S.editing=null;render()" class="text-xs font-semibold text-red-600">Batal</button>':''}</div><p class="text-xs text-slate-500 mb-4">ID dibuat otomatis (U001, U002, ...).</p>
+    <form onsubmit="saveUser(event)" class="space-y-3">
+      <div><label class="lbl">Role</label><select id="u-type" class="inp">${['pengguna','operator','approval','admin'].map(t=>`<option ${e.Type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      ${f('u-nama','Nama Lengkap',e.Nama)}
+      <div class="grid grid-cols-2 gap-2.5">${f('u-un','Username',e.username)}${f('u-pw','Password','','password',e.Id_User?'kosongkan = tetap':'')}</div>
+      <div><label class="lbl">Jenis Kelamin</label><select id="u-jk" class="inp">${['Laki-laki','Perempuan'].map(t=>`<option ${e.Jenis_Kelamin===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      ${f('u-jab','Jabatan',e.Jabatan)}${f('u-dep','Departemen',e.Departemen)}
+      <button class="btn w-full">${e.Id_User?'Update User':'Simpan User'}</button></form></div>
+    <div class="card p-6 lg:col-span-8"><h3 class="font-bold mb-3">Daftar Pengguna</h3><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+      <th class="py-2.5 px-2">ID</th><th class="px-2">Role</th><th class="px-2">Nama</th><th class="px-2">Jabatan</th><th class="px-2">Dept</th><th class="px-2 text-right">Aksi</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">${S.users.map(u=>`<tr><td class="py-2.5 px-2 font-bold tabular-nums">${u.Id_User}</td><td class="px-2 capitalize">${u.Type}</td><td class="px-2 font-medium">${esc(u.Nama)}</td><td class="px-2">${esc(u.Jabatan)}</td><td class="px-2">${esc(u.Departemen)}</td>
+        <td class="px-2 text-right whitespace-nowrap"><button onclick="S.editing='${u.Id_User}';render()" class="text-blue-600 font-semibold mr-2">Edit</button>${u.Id_User==='U001'?'<span class="text-slate-400">Default</span>':`<button onclick="delUser('${u.Id_User}')" class="text-red-600 font-medium">Hapus</button>`}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+async function saveUser(e){
+  e.preventDefault();
+  const user={Id_User:S.editing,Type:$('u-type').value,Nama:$('u-nama').value.trim(),username:$('u-un').value.trim(),password:$('u-pw').value,
+    Jenis_Kelamin:$('u-jk').value,Jabatan:$('u-jab').value.trim(),Departemen:$('u-dep').value.trim()};
+  const r=await api(S.editing?'updateUser':'createUser',{user});
+  if(!r.ok)return toast(r.error,'error');
+  S.editing=null;await loadAll();render();toast('User tersimpan.','success');
+}
+async function delUser(id){
+  if(!confirm(`Hapus user ${id}?`))return;
+  const r=await api('deleteUser',{Id_User:id});if(!r.ok)return toast(r.error,'error');
+  await loadAll();render();toast(`User ${id} dihapus.`,'info');
+}
+
+// ---------- tampilan login ----------
+function vBrand(){
+  S.branding={login_logo:S.settings.login_logo||'',login_bg:S.settings.login_bg||''};
+  return `<div class="grid lg:grid-cols-12 gap-4"><div class="card p-6 lg:col-span-5"><h2 class="font-bold mb-1">Logo & Background Login</h2>
+    <p class="text-xs text-slate-500 mb-4">Unggahan disimpan otomatis ke Google Drive: <b>Sunrise Steel › HSE › Development › foto</b>.</p>
+    <form onsubmit="saveBrand(event)" class="space-y-4">
+      <div><label class="lbl">Logo</label><label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 text-xs font-semibold text-blue-600 cursor-pointer">${ic('upload','w-3.5 h-3.5')}Pilih file logo<input type="file" accept="image/*" class="hidden" onchange="pickBrand(event,'login_logo')"/></label></div>
+      <div><label class="lbl">Background</label><label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 text-xs font-semibold text-blue-600 cursor-pointer">${ic('image','w-3.5 h-3.5')}Pilih file background<input type="file" accept="image/*" class="hidden" onchange="pickBrand(event,'login_bg')"/></label></div>
+      <div class="flex gap-2"><button class="btn flex-1">Simpan Tampilan</button><button type="button" onclick="S.branding={login_logo:'',login_bg:''};saveBrand()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium hover:bg-red-50 hover:text-red-600">Reset</button></div></form></div>
+    <div class="card p-6 lg:col-span-7"><h3 class="font-bold mb-3">Pratinjau</h3><div id="bp" class="h-72 rounded-2xl border border-slate-200 bg-slate-100 bg-cover bg-center flex items-center justify-center p-6" style="${S.branding.login_bg?`background-image:url('${esc(S.branding.login_bg)}')`:''}">
+      <div class="bg-white/95 rounded-2xl p-5 flex items-center gap-3 max-w-xs w-full shadow-sm"><div id="bl" class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center overflow-hidden shrink-0">${S.branding.login_logo?`<img src="${esc(S.branding.login_logo)}" class="w-full h-full object-cover"/>`:ic('shield-check','w-6 h-6')}</div>
+      <div><div class="font-extrabold text-sm">SUNRISE STEEL</div><div class="text-xs text-slate-500">HSE Project & Development</div></div></div></div></div></div>`;
+}
+async function pickBrand(e,key){
+  const f=e.target.files[0];if(!f)return;
+  try{const d=await compress(f,key==='login_logo'?512:1600,.82,key==='login_logo'?'image/png':'image/jpeg');S.branding[key]=d;
+    if(key==='login_bg')$('bp').style.backgroundImage=`url('${d}')`;else $('bl').innerHTML=`<img src="${d}" class="w-full h-full object-cover"/>`;
+  }catch{toast('File bukan gambar valid.','error')}
+}
+async function saveBrand(e){
+  e?.preventDefault();
+  const r=await api('saveSettings',{settings:S.branding});if(!r.ok)return toast(r.error,'error');
+  S.settings=r.data;applyBranding();render();toast('Tampilan login disimpan.','success');
+}
+
+// ---------- export ----------
+function exportCSV(){
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=[['Tanggal','id_project','Nama-Project','Deskripsi','Link-Drive','Estimasi','Status'],...S.projects.map(p=>[p.Tanggal,p.id_project,p.Nama_Project,p.Deskripsi,p.Link_Drive,p.Estimasi_Dibutuhkan,p.Status])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
+  a.download=`Laporan_HSE_Project_${today()}.csv`;a.click();toast('CSV diunduh.','success');
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
